@@ -25,6 +25,7 @@ default_gems = [
     ['ffi', '1.15.4'],
     ['fileutils', '1.4.1'],
     ['forwardable', '1.2.0'],
+    ['google-protobuf', '3.24.4'],
     ['ipaddr', '1.2.2'],
     ['irb', '1.0.0'],
     ['io-console', '0.5.9'],

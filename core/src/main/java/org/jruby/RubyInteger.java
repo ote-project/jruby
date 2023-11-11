@@ -86,21 +86,43 @@ public abstract class RubyInteger extends RubyNumeric {
         return integer;
     }
 
+    private final IRubyObject symAst; // null if intger is not symbolically-tracked.
+
     public RubyInteger(Ruby runtime, RubyClass rubyClass) {
+        this(runtime, rubyClass, null);
+    }
+
+    protected RubyInteger(Ruby runtime, RubyClass rubyClass, IRubyObject symAst) {
         super(runtime, rubyClass);
+        this.symAst = symAst;
     }
 
     public RubyInteger(RubyClass rubyClass) {
+        this(rubyClass, null);
+    }
+
+    protected RubyInteger(RubyClass rubyClass, IRubyObject symAst) {
         super(rubyClass);
+        this.symAst = symAst;
     }
 
     public RubyInteger(Ruby runtime, RubyClass rubyClass, boolean useObjectSpace) {
         super(runtime, rubyClass, useObjectSpace);
+        this.symAst = null;
     }
 
     @Deprecated
     public RubyInteger(Ruby runtime, RubyClass rubyClass, boolean useObjectSpace, boolean canBeTainted) {
         super(runtime, rubyClass, useObjectSpace, canBeTainted);
+        this.symAst = null;
+    }
+
+    @JRubyMethod(name = "with_sym_ast")
+    public abstract IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst);
+
+    @JRubyMethod(name = "sym_ast")
+    public IRubyObject sym_ast(ThreadContext context) {
+        return symAst != null ? symAst : context.nil;
     }
 
     @Override

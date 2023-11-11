@@ -108,7 +108,11 @@ public class RubyFixnum extends RubyInteger implements Constantizable {
     }
 
     public RubyFixnum(Ruby runtime, long value) {
-        super(runtime.getFixnum());
+        this(runtime, value, null);
+    }
+
+    private RubyFixnum(Ruby runtime, long value, IRubyObject symAst) {
+        super(runtime.getFixnum(), symAst);
         this.value = value;
         this.flags |= FROZEN_F;
     }
@@ -117,6 +121,11 @@ public class RubyFixnum extends RubyInteger implements Constantizable {
         super(klazz);
         this.value = value;
         this.flags |= FROZEN_F;
+    }
+
+    @Override
+    public IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst) {
+        return new RubyFixnum(getRuntime(), value, symAst);
     }
 
     @Override

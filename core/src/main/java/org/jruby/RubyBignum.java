@@ -74,9 +74,18 @@ public class RubyBignum extends RubyInteger {
     final BigInteger value;
 
     public RubyBignum(Ruby runtime, BigInteger value) {
-        super(runtime, runtime.getBignum());
+        this(runtime, value, null);
+    }
+
+    private RubyBignum(Ruby runtime, BigInteger value, IRubyObject symAst) {
+        super(runtime, runtime.getBignum(), symAst);
         this.value = value;
         setFrozen(true);
+    }
+
+    @Override
+    public IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst) {
+        return new RubyBignum(getRuntime(), value, symAst);
     }
 
     @Override

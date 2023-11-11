@@ -2,3 +2,4 @@
 load 'jruby/kernel/prelude.rb'
 load 'jruby/kernel/enc_prelude.rb'
 load 'jruby/kernel/gem_prelude.rb'
+load 'jruby/dse/dse.rb'

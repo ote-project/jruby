@@ -1,0 +1,5 @@
+require "jruby/dse/extensions/object"
+require "jruby/dse/extensions/string"
+require "jruby/dse/extensions/integer"
+require "jruby/dse/recorder"
+require "jruby/dse/input_output"

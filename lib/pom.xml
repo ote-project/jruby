@@ -137,6 +137,19 @@ DO NOT MODIFY - GENERATED CODE
     </dependency>
     <dependency>
       <groupId>rubygems</groupId>
+      <artifactId>google-protobuf</artifactId>
+      <version>3.24.4</version>
+      <type>gem</type>
+      <scope>provided</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>rubygems</groupId>
+          <artifactId>jar-dependencies</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>rubygems</groupId>
       <artifactId>ipaddr</artifactId>
       <version>1.2.2</version>
       <type>gem</type>
@@ -567,6 +580,7 @@ DO NOT MODIFY - GENERATED CODE
           <include>specifications/ffi-1.15.4*</include>
           <include>specifications/fileutils-1.4.1*</include>
           <include>specifications/forwardable-1.2.0*</include>
+          <include>specifications/google-protobuf-3.24.4*</include>
           <include>specifications/ipaddr-1.2.2*</include>
           <include>specifications/irb-1.0.0*</include>
           <include>specifications/io-console-0.5.9*</include>
@@ -606,6 +620,7 @@ DO NOT MODIFY - GENERATED CODE
           <include>gems/ffi-1.15.4*/**/*</include>
           <include>gems/fileutils-1.4.1*/**/*</include>
           <include>gems/forwardable-1.2.0*/**/*</include>
+          <include>gems/google-protobuf-3.24.4*/**/*</include>
           <include>gems/ipaddr-1.2.2*/**/*</include>
           <include>gems/irb-1.0.0*/**/*</include>
           <include>gems/io-console-0.5.9*/**/*</include>
@@ -645,6 +660,7 @@ DO NOT MODIFY - GENERATED CODE
           <include>cache/ffi-1.15.4*</include>
           <include>cache/fileutils-1.4.1*</include>
           <include>cache/forwardable-1.2.0*</include>
+          <include>cache/google-protobuf-3.24.4*</include>
           <include>cache/ipaddr-1.2.2*</include>
           <include>cache/irb-1.0.0*</include>
           <include>cache/io-console-0.5.9*</include>

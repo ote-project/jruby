@@ -60,6 +60,8 @@ import org.joni.Region;
 import org.jruby.anno.JRubyClass;
 import org.jruby.anno.JRubyMethod;
 import org.jruby.ast.util.ArgsUtil;
+import org.jruby.common.IRubyWarnings;
+import org.jruby.common.IRubyWarnings.ID;
 import org.jruby.exceptions.JumpException;
 import org.jruby.platform.Platform;
 import org.jruby.runtime.Arity;
@@ -145,6 +147,7 @@ public class RubyString extends RubyObject implements CharSequence, EncodingCapa
     private volatile int shareLevel = SHARE_LEVEL_NONE;
 
     private ByteList value;
+    private IRubyObject symAst; // null if string is not symbolically-tracked.
 
     public static RubyClass createStringClass(Ruby runtime) {
         RubyClass stringClass = runtime.defineClass("String", runtime.getObject(), RubyString::newAllocatedString);
@@ -950,6 +953,12 @@ public class RubyString extends RubyObject implements CharSequence, EncodingCapa
 
     private void frozenCheck() {
         frozenCheck(false);
+        // This method is always called before the string is modified -- I think.
+        // When the string is modified, by default we stop tracking the string symbolically.
+        if (symAst != null) {
+            getRuntime().getWarnings().warn(ID.MISCELLANEOUS,
+                    "no longer tracking symbolic string due to potential modification: " + asJavaString());
+        }
     }
 
     private void frozenCheck(boolean runtimeError) {
@@ -1620,6 +1629,12 @@ public class RubyString extends RubyObject implements CharSequence, EncodingCapa
             }
         }
 
+        return this;
+    }
+
+    @JRubyMethod(name = "set_sym_ast")
+    public IRubyObject set_sym_ast(ThreadContext context, IRubyObject symAst) {
+        this.symAst = symAst.isNil() ? null : symAst;
         return this;
     }
 
@@ -6994,6 +7009,11 @@ public class RubyString extends RubyObject implements CharSequence, EncodingCapa
 
     private static StringSites sites(ThreadContext context) {
         return context.sites.String;
+    }
+
+    @JRubyMethod(name = "sym_ast")
+    public IRubyObject sym_ast(ThreadContext context) {
+        return symAst != null ? symAst : context.nil;
     }
 
     @Deprecated

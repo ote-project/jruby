@@ -66,6 +66,7 @@ lib/ruby/stdlib/ffi*
 lib/ruby/stdlib/fileutils.rb
 lib/ruby/stdlib/forwardable*
 lib/ruby/stdlib/gauntlet_rdoc.rb
+lib/ruby/stdlib/google*
 lib/ruby/stdlib/hoe*
 lib/ruby/stdlib/io/console*
 lib/ruby/stdlib/ipaddr*
