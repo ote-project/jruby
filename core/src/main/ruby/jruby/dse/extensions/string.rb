@@ -29,10 +29,10 @@ class String
   end
 
   alias_method :orig_to_i, :to_i
-  def to_i
-    res = orig_to_i
-    return res unless symbolic? && self.orig_equality(res.to_s)
-    # The latter check above ensures that to_i has successfully converted the entire string.
+  def to_i(base = 10)
+    res = orig_to_i(base)
+    return res unless base == 10 && symbolic? && self.orig_equality(res.to_s)
+    # The last check above ensures that to_i has successfully converted the entire string.
     # If the string does not represent a decimal number, we refrain from tracking this operation symbolically.
 
     res.with_sym_ast Dse::TranscriptProto::Expression.new(
