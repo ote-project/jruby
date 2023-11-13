@@ -43,7 +43,11 @@ module Dse
     def record_sql_query(query, param_values)
       qid = @next_qid
       @next_qid += 1
-      param_asts = param_values.map(&:as_sym_ast)
+      param_asts = param_values.map do |v|
+        ast = v.as_sym_ast
+        raise NotImplementedError, "value cannot be converted to symbolic AST: #{v} (#{query})" if ast.nil?
+        ast
+      end
       decl = SqlQueryDecl.new(qid: qid, query: query, params: param_asts)
       @elements << TranscriptElement.new(sql_query_decl: decl)
       qid
