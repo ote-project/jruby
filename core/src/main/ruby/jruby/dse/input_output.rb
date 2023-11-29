@@ -12,6 +12,6 @@ module Dse
   end
 
   def self.write_transcript(recorder)
-    File.write(ENV["DSE_OUT_PATH"], recorder.transcript_json)
+    File.write(ENV.fetch("DSE_OUT_PATH"), recorder.transcript_json)
   end
 end

@@ -1,3 +1,5 @@
+require "jruby/dse/recorder"
+
 ##
 # Object extensions for symbolic tracking -- default implementations.
 class Object
@@ -29,5 +31,21 @@ class Object
   # Returns symbolic AST for the _constant_ represented by this object; nil if not supported.
   def as_sym_ast_const
     nil
+  end
+
+  alias_method :orig_nil?, :nil?
+  def nil?
+    outcome = orig_nil?
+    if symbolic?
+      cond_expr = Dse::TranscriptProto::Expression.new(
+        unary_op:
+          Dse::TranscriptProto::UnaryOp.new(
+            op: Dse::TranscriptProto::UnaryOp::Op::UNARY_OP_IS_NIL,
+            expr: sym_ast
+          )
+      )
+      Dse::Recorder.record_pc_atom(cond_expr, outcome: outcome)
+    end
+    outcome
   end
 end
