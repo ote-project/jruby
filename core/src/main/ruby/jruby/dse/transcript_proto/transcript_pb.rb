@@ -4,7 +4,7 @@
 
 require 'google/protobuf'
 
-require 'dse/transcript_proto/expr_pb'
+require_relative 'expr_pb'
 
 
 descriptor_data = "\n%dse/transcript_proto/transcript.proto\x12\x14\x64se.transcript_proto\x1a\x1f\x64se/transcript_proto/expr.proto\"G\n\nTranscript\x12\x39\n\x08\x65lements\x18\x01 \x03(\x0b\x32\'.dse.transcript_proto.TranscriptElement\"\xac\x02\n\x11TranscriptElement\x12:\n\x07pc_atom\x18\x01 \x01(\x0b\x32\'.dse.transcript_proto.PathConditionAtomH\x00\x12<\n\x0esql_query_decl\x18\x02 \x01(\x0b\x32\".dse.transcript_proto.SqlQueryDeclH\x00\x12J\n\x16sql_query_res_row_decl\x18\x03 \x01(\x0b\x32(.dse.transcript_proto.SqlQueryResRowDeclH\x00\x12\x41\n\x11sql_query_res_end\x18\x04 \x01(\x0b\x32$.dse.transcript_proto.SqlQueryResEndH\x00\x42\x0e\n\x0csealed_value\"T\n\x11PathConditionAtom\x12.\n\x04\x63ond\x18\x01 \x01(\x0b\x32 .dse.transcript_proto.Expression\x12\x0f\n\x07outcome\x18\x02 \x01(\x08\"\\\n\x0cSqlQueryDecl\x12\x0b\n\x03qid\x18\x01 \x01(\x04\x12\r\n\x05query\x18\x02 \x01(\t\x12\x30\n\x06params\x18\x03 \x03(\x0b\x32 .dse.transcript_proto.Expression\"R\n\x12SqlQueryResRowDecl\x12\x0b\n\x03qid\x18\x01 \x01(\x04\x12/\n\x07\x63olumns\x18\x02 \x03(\x0b\x32\x1e.dse.transcript_proto.MaybeVar\"\x1d\n\x0eSqlQueryResEnd\x12\x0b\n\x03qid\x18\x01 \x01(\x04\x62\x06proto3"
