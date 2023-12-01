@@ -14,16 +14,22 @@ module Dse
       @models = []
     end
 
-    def model(klass, method, model_func_name)
-      @models << [klass, method, model_func_name]
+    def model(klass, method, model_func_name, include_self = false)
+      @models << [klass, method, model_func_name, include_self]
     end
 
     def start
       raise "recording already in progress" if Recorder.current.is_a? Recorder
+      @models.each do |klass, method, model_func_name, include_self|
+        replace_with_model klass, method, model_func_name, include_self
+      end
       Recorder.set_current self
       yield
     ensure
       Recorder.clear_current
+      @models.each do |klass, method, _, _|
+        restore_original_method klass, method
+      end
     end
 
     # Returns transcript in human-readable text form.
@@ -41,7 +47,7 @@ module Dse
 
     # Methods for recording transcript.
     def record_pc_atom(cond, outcome:)
-      pc_atom = PathConditionAtom.new(cond: cond, outcome: outcome)
+      pc_atom = PathConditionAtom.new(cond: cond, outcome: outcome, stacktrace: caller.join("\n"))
       @elements << TranscriptElement.new(pc_atom: pc_atom)
     end
 
@@ -127,7 +133,7 @@ module Dse
         Transcript.new(elements: @elements)
       end
 
-      def replace_with_model(klass, method, model_func_name)
+      def replace_with_model(klass, method, model_func_name, include_self)
         klass.class_eval do
           alias_method "#{method}_orig", method
           define_method method do |*args|
@@ -136,21 +142,33 @@ module Dse
             end
 
             sym_args = args.map(&:as_sym_ast)
-            if sym_args.none?(&:nil?)
-              # FIXME(zhangwen): maybe shouldn't mutate the original object.
-              res.define_singleton_method(:sym_ast) do
+            if include_self
+              sym_args.unshift self.as_sym_ast
+            end
+
+            if sym_args.any?(&:nil?)
+              # Some arguments cannot be converted to symbolic AST; return original result.
+              res
+            else
+              res.with_sym_ast(
                 Dse::TranscriptProto::Expression.new(
                   call: Dse::TranscriptProto::Call.new(
                     function: model_func_name,
                     arguments: sym_args
                   )
                 )
-              end
+              )
             end
-            res
           end
         end
       end
+
+    def restore_original_method(klass, method)
+      klass.class_eval do
+        alias_method method, "#{method}_orig"
+        undef_method "#{method}_orig"
+      end
+    end
   end
 
   # No-op recorder, whose recording methods are all no-ops.

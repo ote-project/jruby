@@ -4,6 +4,10 @@ require "jruby/dse/transcript_proto/expr_pb"
 class String
   include Dse::SymbolicEquality
 
+  def with_sym_ast(ast)
+    dup.set_sym_ast ast
+  end
+
   def as_sym_ast_const
     return nil unless ascii_only?
     Dse::TranscriptProto::Expression.new(
@@ -25,7 +29,7 @@ class String
         type: Dse::TranscriptProto::Type::TYPE_STRING
       )
     )
-    dup.set_sym_ast ast
+    with_sym_ast ast
   end
 
   alias_method :orig_to_i, :to_i

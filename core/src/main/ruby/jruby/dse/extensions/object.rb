@@ -8,6 +8,11 @@ class Object
     self
   end
 
+  def with_sym_ast(_ast)
+    warn "with_sym_ast not implemented for #{self.class.name}; returning self..."
+    self
+  end
+
   ##
   # Returns symbolic AST if object is symbolically tracked, nil otherwise.
   def sym_ast
