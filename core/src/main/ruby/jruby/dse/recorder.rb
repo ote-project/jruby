@@ -32,17 +32,8 @@ module Dse
       end
     end
 
-    # Returns transcript in human-readable text form.
-    def transcript_text
-      transcript.to_s
-    end
-
     def transcript_json
       Transcript.encode_json(transcript)
-    end
-
-    def serialize_transcript
-      Transcript.encode(transcript)
     end
 
     # Methods for recording transcript.
@@ -100,6 +91,10 @@ module Dse
       )
     end
 
+    def transcript
+      Transcript.new(elements: @elements)
+    end
+
     class << self
       extend Forwardable
 
@@ -129,10 +124,6 @@ module Dse
     end
 
     private
-      def transcript
-        Transcript.new(elements: @elements)
-      end
-
       def replace_with_model(klass, method, model_func_name, include_self)
         klass.class_eval do
           alias_method "#{method}_orig", method
