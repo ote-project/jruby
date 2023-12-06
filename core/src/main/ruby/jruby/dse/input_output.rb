@@ -32,6 +32,20 @@ module Dse
     @is_invocation_in_progress = true
   end
 
+  def self.get_db_setup_stmts
+    if !@is_invocation_in_progress && !tunnel?
+      start_new_invocation
+    end
+
+    raise "invocation not in progress" unless @is_invocation_in_progress
+    if tunnel?
+      fail "@invocation_pb should be non-nil" if @invocation_pb.nil?
+      @invocation_pb.db_setup_stmts
+    else
+      ENV.fetch("DSE_DB_IN", "").lines
+    end
+  end
+
   def self.get_input_int(name)
     s = get_input(name, default = "0")
     Integer(s).to_symbolic_var(name)
