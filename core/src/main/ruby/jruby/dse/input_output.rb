@@ -30,6 +30,11 @@ module Dse
       # No other initialization needed -- we'll just be reading from environment variables.
     end
     @is_invocation_in_progress = true
+    @invocation_id += 1
+  end
+
+  def self.invocation_id
+    @invocation_id
   end
 
   def self.get_db_setup_stmts
@@ -80,6 +85,7 @@ module Dse
 
   @done = false  # true if no more invocations are allowed.
   @is_invocation_in_progress = false
+  @invocation_id = -1
   @tunnel_server = if TUNNEL_PATH then UNIXServer.new(TUNNEL_PATH) else nil end
   @tunnel_socket = nil
   @invocation_pb = nil
