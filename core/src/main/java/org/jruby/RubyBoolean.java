@@ -41,6 +41,8 @@ import org.jruby.runtime.ClassIndex;
 import org.jruby.runtime.ObjectAllocator;
 import org.jruby.runtime.ThreadContext;
 import org.jruby.runtime.builtin.IRubyObject;
+import org.jruby.runtime.callsite.CachingCallSite;
+import org.jruby.runtime.callsite.FunctionalCachingCallSite;
 import org.jruby.runtime.marshal.MarshalStream;
 import org.jruby.runtime.opto.OptoFactory;
 import org.jruby.util.ByteList;
@@ -54,8 +56,9 @@ public class RubyBoolean extends RubyObject implements Constantizable {
 
     private final int hashCode;
     private final transient Object constant;
+    private final IRubyObject symAst; // null if string is not symbolically-tracked.
 
-    RubyBoolean(Ruby runtime, boolean value) {
+    RubyBoolean(Ruby runtime, boolean value, IRubyObject symAst) {
         super(runtime,
                 (value ? runtime.getTrueClass() : runtime.getFalseClass()),
                 false); // Don't put in object space
@@ -71,8 +74,13 @@ public class RubyBoolean extends RubyObject implements Constantizable {
         }
 
         constant = OptoFactory.newConstantWrapper(IRubyObject.class, this);
+        this.symAst = symAst;
     }
-    
+
+    RubyBoolean(Ruby runtime, boolean value) {
+        this(runtime, value, null);
+    }
+
     @Override
     public ClassIndex getNativeClassIndex() {
         return (flags & FALSE_F) == 0 ? ClassIndex.TRUE : ClassIndex.FALSE;
@@ -99,6 +107,53 @@ public class RubyBoolean extends RubyObject implements Constantizable {
     @Override
     public Object constant() {
         return constant;
+    }
+
+    @JRubyMethod(name = "with_sym_ast")
+    public IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst) {
+        return new RubyBoolean(context.runtime, isTrue(), symAst);
+    }
+
+    @JRubyMethod(name = "sym_ast")
+    public IRubyObject sym_ast(ThreadContext context) {
+        return symAst != null ? symAst : context.nil;
+    }
+
+    @Override
+    public IRubyObject op_equal(ThreadContext context, IRubyObject other) {
+        if (other instanceof RubyBoolean) {
+            return newBoolean(context, isTrue() == other.isTrue());
+        }
+
+        return super.op_equal(context, other);
+    }
+
+    private final CachingCallSite record_pc_atom = new FunctionalCachingCallSite("record_pc_atom");
+
+    // If this Boolean is symbolically tracked, add it to the path condition.
+    private void addToPathCondition() {
+        if (symAst == null) return;
+        Ruby runtime = getRuntime();
+        RubyModule dse = runtime.getModule("Dse");
+        RubyClass recorder = dse.getClass("Recorder");
+        RubyBoolean outcome = newBoolean(runtime, super.isTrue()); // This Boolean, but without symbolic tracking.
+        record_pc_atom.call(
+                runtime.getCurrentContext(), /* caller = */ this, /* self = */ recorder,
+                symAst,
+                RubyHash.newKwargs(runtime, "outcome", outcome)
+        );
+    }
+
+    @Override
+    public boolean isTrue() {
+        addToPathCondition();
+        return super.isTrue();
+    }
+
+    @Override
+    public boolean isFalse() {
+        addToPathCondition();
+        return super.isFalse();
     }
 
     public static RubyClass createFalseClass(Ruby runtime) {
