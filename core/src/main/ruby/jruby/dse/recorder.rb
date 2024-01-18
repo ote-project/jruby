@@ -12,6 +12,11 @@ module Dse
       @elements = []  # array of TranscriptElement objects.
       @next_qid = 0
       @models = []
+      @sql_ignore_regexes = []  # do not record SQL queries that match any of these regexes.
+    end
+
+    def ignore_sql_matching(pattern)
+      @sql_ignore_regexes << pattern
     end
 
     def model(klass, method, model_func_name, include_self = false)
@@ -43,6 +48,8 @@ module Dse
     end
 
     def record_sql_query(query, param_values)
+      return -1 if @sql_ignore_regexes.any? { |r| r.match?(query) }
+
       qid = @next_qid
       @next_qid += 1
       param_asts = param_values.map do |v|
@@ -63,6 +70,8 @@ module Dse
     #
     # TODO(zhangwen): let caller specify which columns to track symbolically.
     def record_sql_query_result_row(qid, row_idx, col_values, col_names = nil)
+      return col_values if qid == -1
+
       if col_names.nil?
         col_names = (0...col_values.size).map { |i| "col#{i}" }
       end
@@ -86,6 +95,7 @@ module Dse
     end
 
     def record_sql_query_result_end(qid)
+      return if qid == -1
       @elements << TranscriptElement.new(
         sql_query_res_end: SqlQueryResEnd.new(qid: qid)
       )
@@ -167,7 +177,7 @@ module Dse
     include Singleton
 
     def record_pc_atom(cond, outcome:); end
-    def record_sql_query(query, params); end
+    def record_sql_query(query, params); -1; end
     def record_sql_query_result_row(qid, row_idx, col_values, col_names = nil); col_values; end
     def record_sql_query_result_end(qid); end
   end
