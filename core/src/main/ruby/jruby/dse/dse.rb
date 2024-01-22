@@ -1,4 +1,5 @@
 require "jruby/dse/extensions/object"
+require "jruby/dse/extensions/nil"
 require "jruby/dse/extensions/string"
 require "jruby/dse/extensions/integer"
 require "jruby/dse/extensions/booleans"

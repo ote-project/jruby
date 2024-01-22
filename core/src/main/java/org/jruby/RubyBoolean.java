@@ -56,7 +56,7 @@ public class RubyBoolean extends RubyObject implements Constantizable {
 
     private final int hashCode;
     private final transient Object constant;
-    private final IRubyObject symAst; // null if string is not symbolically-tracked.
+    private final IRubyObject symAst; // null if boolean is not symbolically-tracked.
 
     RubyBoolean(Ruby runtime, boolean value, IRubyObject symAst) {
         super(runtime,

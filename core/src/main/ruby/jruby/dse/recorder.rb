@@ -47,6 +47,17 @@ module Dse
       @elements << TranscriptElement.new(pc_atom: pc_atom)
     end
 
+    def record_pc_atom_is_nil(expr_ast, outcome:) # Convenience function.
+      cond_ast = Dse::TranscriptProto::Expression.new(
+        unary_op:
+          Dse::TranscriptProto::UnaryOp.new(
+            op: Dse::TranscriptProto::UnaryOp::Op::UNARY_OP_IS_NIL,
+            expr: expr_ast
+          )
+      )
+      record_pc_atom(cond_ast, outcome: outcome)
+    end
+
     def record_sql_query(query, param_values)
       return -1 if @sql_ignore_regexes.any? { |r| r.match?(query) }
 
@@ -67,22 +78,27 @@ module Dse
     # Values in `col_values` must not already be symbolically tracked.
     #
     # Symbolic tracking is implemented in the recorder so that it's not performed when recording is not in progress.
+    # Currently `col_types` is unused.
     #
     # TODO(zhangwen): let caller specify which columns to track symbolically.
-    def record_sql_query_result_row(qid, row_idx, col_values, col_names = nil)
+    def record_sql_query_result_row(qid, row_idx, col_values, col_names = nil, col_types = nil)
       return col_values if qid == -1
 
       if col_names.nil?
         col_names = (0...col_values.size).map { |i| "col#{i}" }
+      end
+      if col_types.nil?
+        col_types = Array.new(col_values.size, nil)
       end
 
       raise ArgumentError, "#col_values (#{col_values.size}) does not match #col_names (#{col_names.size})" \
         unless col_names.size == col_values.size
       raise ArgumentError, "duplicate column names: #{col_names}" if col_names.uniq.size != col_names.size
 
-      sym_col_values = col_names.zip(col_values).map do |col_name, v|
+      sym_col_values = col_names.zip(col_types, col_values).map do |col_name, col_type, v|
         raise ArgumentError, "value of column #{col_name} is already symbolically tracked: #{v}" if v.symbolic?
-        v.to_symbolic_var("Q#{qid}_#{row_idx}_#{col_name}")
+        name = "Q#{qid}_#{row_idx}_#{col_name}"
+        v.to_symbolic_var(name)
       end
 
       @elements << TranscriptElement.new(
@@ -130,7 +146,8 @@ module Dse
       end
 
       def_delegators :current,
-                     :record_pc_atom, :record_sql_query, :record_sql_query_result_row, :record_sql_query_result_end
+                     :record_pc_atom, :record_pc_atom_is_nil, :record_sql_query, :record_sql_query_result_row,
+                     :record_sql_query_result_end
     end
 
     private
@@ -177,8 +194,9 @@ module Dse
     include Singleton
 
     def record_pc_atom(cond, outcome:); end
+    def record_pc_atom_is_nil(expr_ast, outcome:); end
     def record_sql_query(query, params); -1; end
-    def record_sql_query_result_row(qid, row_idx, col_values, col_names = nil); col_values; end
+    def record_sql_query_result_row(qid, row_idx, col_values, col_names = nil, col_types = nil); col_values; end
     def record_sql_query_result_end(qid); end
   end
 end

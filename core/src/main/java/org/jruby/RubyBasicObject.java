@@ -392,7 +392,7 @@ public class RubyBasicObject implements Cloneable, IRubyObject, Serializable, Co
      * #NIL_F} flag for more information.
      */
     @Override
-    public final boolean isNil() {
+    public boolean isNil() {
         return (flags & NIL_F) != 0;
     }
 

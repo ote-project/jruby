@@ -41,6 +41,8 @@ import org.jruby.runtime.ClassIndex;
 import org.jruby.runtime.ObjectAllocator;
 import org.jruby.runtime.ThreadContext;
 import org.jruby.runtime.builtin.IRubyObject;
+import org.jruby.runtime.callsite.CachingCallSite;
+import org.jruby.runtime.callsite.FunctionalCachingCallSite;
 import org.jruby.runtime.opto.OptoFactory;
 import org.jruby.util.ByteList;
 
@@ -53,8 +55,13 @@ public class RubyNil extends RubyObject implements Constantizable {
 
     private final int hashCode;
     private final transient Object constant;
+    private final IRubyObject symAst; // null if not symbolically-tracked.
 
     public RubyNil(Ruby runtime) {
+        this(runtime, null);
+    }
+
+    public RubyNil(Ruby runtime, IRubyObject symAst) {
         super(runtime, runtime.getNilClass(), false);
         flags |= NIL_F | FALSE_F | FROZEN_F;
 
@@ -67,6 +74,7 @@ public class RubyNil extends RubyObject implements Constantizable {
         }
 
         constant = OptoFactory.newConstantWrapper(IRubyObject.class, this);
+        this.symAst = symAst;
     }
     
     public static RubyClass createNilClass(Ruby runtime) {
@@ -202,11 +210,13 @@ public class RubyNil extends RubyObject implements Constantizable {
     @Override
     @JRubyMethod(name = "nil?")
     public RubyBoolean nil_p(ThreadContext context) {
+        addToPathCondition();
         return context.tru;
     }
 
     @Deprecated
     public IRubyObject nil_p() {
+        addToPathCondition();
         return getRuntime().getTrue();
     }
 
@@ -252,6 +262,54 @@ public class RubyNil extends RubyObject implements Constantizable {
     @JRubyMethod(optional = 1)
     public static IRubyObject rationalize(ThreadContext context, IRubyObject recv, IRubyObject[] args) {
         return to_r(context, recv);
+    }
+
+    @JRubyMethod(name = "with_sym_ast")
+    public IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst) {
+        return new RubyNil(context.runtime, symAst);
+    }
+
+    @JRubyMethod(name = "sym_ast")
+    public IRubyObject sym_ast(ThreadContext context) {
+        return symAst != null ? symAst : context.nil;
+    }
+
+    @Override
+    public IRubyObject op_equal(ThreadContext context, IRubyObject other) {
+        // TODO(zhangwen): implement symbolic?
+        return context.runtime.newBoolean(other.isNil());
+    }
+
+    private final CachingCallSite record_pc_atom_is_nil = new FunctionalCachingCallSite("record_pc_atom_is_nil");
+
+    private void addToPathCondition() {
+        if (symAst == null) return;
+        Ruby runtime = getRuntime();
+        RubyModule dse = runtime.getModule("Dse");
+        RubyClass recorder = dse.getClass("Recorder");
+        record_pc_atom_is_nil.call(
+                runtime.getCurrentContext(), /* caller = */ this, /* self = */ recorder,
+                symAst,
+                RubyHash.newKwargs(runtime, "outcome", runtime.getTrue())
+        );
+    }
+
+    @Override
+    public boolean isTrue() {
+        addToPathCondition();
+        return super.isTrue();
+    }
+
+    @Override
+    public boolean isFalse() {
+        addToPathCondition();
+        return super.isFalse();
+    }
+
+    @Override
+    public boolean isNil() {
+        addToPathCondition();
+        return super.isNil();
     }
 
     @Override
