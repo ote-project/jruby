@@ -79,6 +79,10 @@ module Dse
     end
   end
 
+  def self.do_include_stacktrace
+    !ENV["DSE_INCLUDE_STACKTRACE"].nil?
+  end
+
   private
   TUNNEL_PATH = ENV["DSE_TUNNEL_PATH"]  # path to domain socket; nil if invoking using environment variables.
   ENV_INPUT_PREFIX = "DSE_IN_"

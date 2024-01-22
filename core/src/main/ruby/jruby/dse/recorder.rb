@@ -43,7 +43,8 @@ module Dse
 
     # Methods for recording transcript.
     def record_pc_atom(cond, outcome:)
-      pc_atom = PathConditionAtom.new(cond: cond, outcome: outcome, stacktrace: caller.join("\n"))
+      st = if Dse.do_include_stacktrace then caller.join("\n") else nil end
+      pc_atom = PathConditionAtom.new(cond: cond, outcome: outcome, stacktrace: st)
       @elements << TranscriptElement.new(pc_atom: pc_atom)
     end
 
