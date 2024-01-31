@@ -69,7 +69,8 @@ module Dse
         raise NotImplementedError, "value cannot be converted to symbolic AST: #{v} (#{query})" if ast.nil?
         ast
       end
-      decl = SqlQueryDecl.new(qid: qid, query: query, params: param_asts)
+      st = if Dse.do_include_stacktrace then caller.join("\n") else nil end
+      decl = SqlQueryDecl.new(qid: qid, query: query, params: param_asts, stacktrace: st)
       @elements << TranscriptElement.new(sql_query_decl: decl)
       qid
     end
