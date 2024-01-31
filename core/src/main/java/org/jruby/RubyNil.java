@@ -41,8 +41,6 @@ import org.jruby.runtime.ClassIndex;
 import org.jruby.runtime.ObjectAllocator;
 import org.jruby.runtime.ThreadContext;
 import org.jruby.runtime.builtin.IRubyObject;
-import org.jruby.runtime.callsite.CachingCallSite;
-import org.jruby.runtime.callsite.FunctionalCachingCallSite;
 import org.jruby.runtime.opto.OptoFactory;
 import org.jruby.util.ByteList;
 
@@ -210,13 +208,13 @@ public class RubyNil extends RubyObject implements Constantizable {
     @Override
     @JRubyMethod(name = "nil?")
     public RubyBoolean nil_p(ThreadContext context) {
-        addToPathCondition();
+        addNilCheckToPathCondition(symAst, true);
         return context.tru;
     }
 
     @Deprecated
     public IRubyObject nil_p() {
-        addToPathCondition();
+        addNilCheckToPathCondition(symAst, true);
         return getRuntime().getTrue();
     }
 
@@ -280,35 +278,21 @@ public class RubyNil extends RubyObject implements Constantizable {
         return context.runtime.newBoolean(other.isNil());
     }
 
-    private final CachingCallSite record_pc_atom_is_nil = new FunctionalCachingCallSite("record_pc_atom_is_nil");
-
-    private void addToPathCondition() {
-        if (symAst == null) return;
-        Ruby runtime = getRuntime();
-        RubyModule dse = runtime.getModule("Dse");
-        RubyClass recorder = dse.getClass("Recorder");
-        record_pc_atom_is_nil.call(
-                runtime.getCurrentContext(), /* caller = */ this, /* self = */ recorder,
-                symAst,
-                RubyHash.newKwargs(runtime, "outcome", runtime.getTrue())
-        );
-    }
-
     @Override
     public boolean isTrue() {
-        addToPathCondition();
+        addNilCheckToPathCondition(symAst, true);
         return super.isTrue();
     }
 
     @Override
     public boolean isFalse() {
-        addToPathCondition();
+        addNilCheckToPathCondition(symAst, true);
         return super.isFalse();
     }
 
     @Override
     public boolean isNil() {
-        addToPathCondition();
+        addNilCheckToPathCondition(symAst, true);
         return super.isNil();
     }
 

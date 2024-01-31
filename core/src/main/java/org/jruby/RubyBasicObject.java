@@ -35,6 +35,8 @@ import org.jruby.parser.StaticScope;
 import org.jruby.runtime.JavaSites;
 import org.jruby.runtime.JavaSites.BasicObjectSites;
 import org.jruby.runtime.callsite.CacheEntry;
+import org.jruby.runtime.callsite.CachingCallSite;
+import org.jruby.runtime.callsite.FunctionalCachingCallSite;
 import org.jruby.runtime.ivars.VariableAccessor;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -3076,6 +3078,19 @@ public class RubyBasicObject implements Cloneable, IRubyObject, Serializable, Co
      */
     private static BasicObjectSites sites(ThreadContext context) {
         return context.sites.BasicObject;
+    }
+
+    private final CachingCallSite record_pc_atom_is_nil = new FunctionalCachingCallSite("record_pc_atom_is_nil");
+    protected final void addNilCheckToPathCondition(IRubyObject symAst, boolean isNil) {
+        if (symAst == null) return;
+        Ruby runtime = getRuntime();
+        RubyModule dse = runtime.getModule("Dse");
+        RubyClass recorder = dse.getClass("Recorder");
+        record_pc_atom_is_nil.call(
+                runtime.getCurrentContext(), /* caller = */ this, /* self = */ recorder,
+                symAst,
+                RubyHash.newKwargs(runtime, "outcome", isNil ? runtime.getTrue() : runtime.getFalse())
+        );
     }
 
     // Deprecated methods below this line

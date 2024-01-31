@@ -126,6 +126,18 @@ public abstract class RubyInteger extends RubyNumeric {
     }
 
     @Override
+    public boolean isTrue() {
+        addNilCheckToPathCondition(symAst, false);
+        return super.isTrue();
+    }
+
+    @Override
+    public boolean isFalse() {
+        addNilCheckToPathCondition(symAst, false);
+        return super.isFalse();
+    }
+
+    @Override
     public RubyInteger convertToInteger() {
     	return this;
     }
