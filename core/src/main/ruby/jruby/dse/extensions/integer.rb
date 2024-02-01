@@ -1,8 +1,10 @@
 require "jruby/dse/extensions/equality"
+require "jruby/dse/extensions/simple_sym"
 require "jruby/dse/transcript_proto/expr_pb"
 
 class Integer
   include Dse::SymbolicEquality
+  include Dse::ToSymbolicVar
 
   def as_sym_ast_const
     if self >= -(2**63) && self <= (2**63 - 1)
@@ -21,12 +23,7 @@ class Integer
   end
 
   def to_symbolic_var(name)
-    with_sym_ast Dse::TranscriptProto::Expression.new(
-      var: Dse::TranscriptProto::Var.new(
-        name: name,
-        type: Dse::TranscriptProto::Type::TYPE_INT
-      )
-    )
+    _to_symbolic_var name, Dse::TranscriptProto::Type::TYPE_INT
   end
 
   alias_method :orig_to_s, :to_s

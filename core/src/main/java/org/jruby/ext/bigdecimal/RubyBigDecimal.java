@@ -159,6 +159,7 @@ public class RubyBigDecimal extends RubyNumeric {
     private int infinitySign; // 0 (for finite), -1, +1
     private int zeroSign; // -1, +1 (if zero, otherwise 0)
     private BigDecimal value;
+    private IRubyObject symAst; // null if not symbolically-tracked
 
     public BigDecimal getValue() {
         return value;
@@ -219,6 +220,17 @@ public class RubyBigDecimal extends RubyNumeric {
         this.infinitySign = infinitySign;
         this.zeroSign = zeroSign;
         this.value = value;
+        this.flags |= FROZEN_F;
+    }
+
+    RubyBigDecimal(Ruby runtime, BigDecimal value, int zeroSign, int infinitySign, boolean isNaN,
+                   IRubyObject symAst) {
+        super(runtime, runtime.getClass("BigDecimal"));
+        this.isNaN = isNaN;
+        this.infinitySign = infinitySign;
+        this.zeroSign = zeroSign;
+        this.value = value;
+        this.symAst = symAst;
         this.flags |= FROZEN_F;
     }
 
@@ -780,6 +792,29 @@ public class RubyBigDecimal extends RubyNumeric {
         return false;
     }
 
+    @JRubyMethod(name = "with_sym_ast")
+    public IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst) {
+        return new RubyBigDecimal(context.runtime, value, zeroSign, infinitySign, isNaN, symAst);
+    }
+
+    // FIXME(zhangwen): de-duplicate this code.
+    @JRubyMethod(name = "sym_ast")
+    public IRubyObject sym_ast(ThreadContext context) {
+        return symAst != null ? symAst : context.nil;
+    }
+
+    @Override
+    public boolean isTrue() {
+        addNilCheckToPathCondition(symAst, false);
+        return super.isTrue();
+    }
+
+    @Override
+    public boolean isFalse() {
+        addNilCheckToPathCondition(symAst, false);
+        return super.isFalse();
+    }
+
     @Deprecated
     public static RubyBigDecimal newInstance(IRubyObject recv, IRubyObject[] args) {
         final ThreadContext context = recv.getRuntime().getCurrentContext();
@@ -912,6 +947,7 @@ public class RubyBigDecimal extends RubyNumeric {
         if (prec > 0 && this.value.scale() > (prec - (exponent = getExponent()))) {
             this.value = this.value.setScale(prec - exponent, RoundingMode.HALF_UP);
             this.absStripTrailingZeros = null;
+            this.symAst = null;
         }
         return this;
     }
@@ -949,6 +985,7 @@ public class RubyBigDecimal extends RubyNumeric {
         this.infinitySign = orig.infinitySign;
         this.zeroSign = orig.zeroSign;
         this.value = orig.value;
+        this.symAst = orig.symAst;
 
         return this;
     }
