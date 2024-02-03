@@ -1638,6 +1638,18 @@ public class RubyString extends RubyObject implements CharSequence, EncodingCapa
         return this;
     }
 
+    @Override
+    public boolean isTrue() {
+        addNilCheckToPathCondition(symAst, false);
+        return super.isTrue();
+    }
+
+    @Override
+    public boolean isFalse() {
+        addNilCheckToPathCondition(symAst, false);
+        return super.isFalse();
+    }
+
     @Deprecated
     public IRubyObject initialize19(ThreadContext context, IRubyObject arg0) {
         return initialize(context, arg0);
