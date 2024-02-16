@@ -155,7 +155,9 @@ module Dse
     private
       def replace_with_model(klass, method, model_func_name, include_self)
         klass.class_eval do
-          alias_method "#{method}_orig", method
+          # Don't use `alias_method`: In JRuby it adds a layer of indirection when the alias is called,
+          # which means if we keep replacing and restoring a method, it will get slower and slower.
+          define_method "#{method}_orig", instance_method(method)
           define_method method do |*args|
             res = Recorder.ignore do
               send("#{method}_orig", *args)
@@ -185,7 +187,7 @@ module Dse
 
     def restore_original_method(klass, method)
       klass.class_eval do
-        alias_method method, "#{method}_orig"
+        define_method method, instance_method("#{method}_orig")
         undef_method "#{method}_orig"
       end
     end
