@@ -19,14 +19,17 @@ module Dse
       @sql_ignore_regexes << pattern
     end
 
-    def model(klass, method, model_func_name, include_self = false)
-      @models << [klass, method, model_func_name, include_self]
+    # `filter` is a lambda that takes the same arguments as the method and returns true if the call should be modeled.
+    # `filter` is evaluated without recording.
+    # If `filter` is not provided, all calls are modeled.
+    def model(klass, method, model_func_name, include_self: false, filter: nil)
+      @models << [klass, method, model_func_name, include_self, filter]
     end
 
     def start
       raise "recording already in progress" if Recorder.current.is_a? Recorder
-      @models.each do |klass, method, model_func_name, include_self|
-        replace_with_model klass, method, model_func_name, include_self
+      @models.each do |klass, method, model_func_name, include_self, filter|
+        replace_with_model klass, method, model_func_name, include_self, filter
       end
       Recorder.set_current self
       yield
@@ -177,7 +180,7 @@ module Dse
         "#{method_name}_orig"
       end
 
-      def replace_with_model(klass, method_name, model_func_name, include_self)
+      def replace_with_model(klass, method_name, model_func_name, include_self, filter)
         visibility = get_visibility(klass, method_name)
         orig_alias = make_orig_method_alias(method_name)
         klass.class_eval do
@@ -187,6 +190,10 @@ module Dse
           private orig_alias
 
           define_method method_name do |*args|
+            if !filter.nil? && Recorder.ignore { !filter.call(*args) }
+              return send(orig_alias, *args)
+            end
+
             res = Recorder.ignore do
               send(orig_alias, *args)
             end
