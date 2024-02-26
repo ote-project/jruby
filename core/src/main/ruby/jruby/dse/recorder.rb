@@ -153,14 +153,42 @@ module Dse
     end
 
     private
-      def replace_with_model(klass, method, model_func_name, include_self)
+      def get_visibility(klass, method_name)
+        if klass.private_method_defined?(method_name)
+          :private
+        elsif klass.protected_method_defined?(method_name)
+          :protected
+        elsif klass.public_method_defined?(method_name)
+          :public
+        else
+          raise ArgumentError, "method #{method_name} not found in #{klass}"
+        end
+      end
+
+      def set_visibility(klass, method_name, visibility)
+        if [:private, :protected, :public].include?(visibility)
+          klass.send(visibility, method_name)
+        else
+          raise ArgumentError, "invalid visibility: #{visibility}"
+        end
+      end
+
+      def make_orig_method_alias(method_name)
+        "#{method_name}_orig"
+      end
+
+      def replace_with_model(klass, method_name, model_func_name, include_self)
+        visibility = get_visibility(klass, method_name)
+        orig_alias = make_orig_method_alias(method_name)
         klass.class_eval do
           # Don't use `alias_method`: In JRuby it adds a layer of indirection when the alias is called,
           # which means if we keep replacing and restoring a method, it will get slower and slower.
-          define_method "#{method}_orig", instance_method(method)
-          define_method method do |*args|
+          define_method orig_alias, instance_method(method_name)
+          private orig_alias
+
+          define_method method_name do |*args|
             res = Recorder.ignore do
-              send("#{method}_orig", *args)
+              send(orig_alias, *args)
             end
 
             sym_args = args.map(&:as_sym_ast)
@@ -183,13 +211,17 @@ module Dse
             end
           end
         end
+        set_visibility(klass, method_name, visibility)
       end
 
-    def restore_original_method(klass, method)
+    def restore_original_method(klass, method_name)
+      visibility = get_visibility(klass, method_name)
+      orig_alias = make_orig_method_alias(method_name)
       klass.class_eval do
-        define_method method, instance_method("#{method}_orig")
-        undef_method "#{method}_orig"
+        define_method method_name, instance_method(orig_alias)
+        undef_method orig_alias
       end
+      set_visibility(klass, method_name, visibility)
     end
   end
 
