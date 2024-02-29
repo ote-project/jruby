@@ -8,6 +8,7 @@ module Dse
   def self.start_new_invocation
     return false if @done
 
+    @cached_var_values = {}
     if tunnel?
       @tunnel_socket ||= @tunnel_server.accept
       pb_json = @tunnel_socket.gets&.chomp
@@ -61,6 +62,24 @@ module Dse
     s.to_symbolic_var(name)
   end
 
+  # Takes a block tha computes the variable's value for the first time.
+  # Variable caching is per invocation.  If no invocation is in progress, the block is executed and its value returned
+  # without turning it into a symbolic variable.
+  def self.get_cached_var(name)
+    return yield unless @is_invocation_in_progress
+    name = name.to_sym
+    # We cache the _value_ of the variable, not the symbolic variable itself.
+    value = if @cached_var_values.has_key?(name)
+              @cached_var_values[name]
+            else
+              @cached_var_values[name] = yield
+            end
+
+    # This creates a fresh symbolically-tracked copy of the value.
+    # We avoid caching the symbolic copy itself to defend against the caller mutating the symbolic copy.
+    value.to_symbolic_var(name.to_s)
+  end
+
   def self.write_transcript(recorder)
     raise "invocation not in progress" unless @is_invocation_in_progress
 
@@ -93,6 +112,7 @@ module Dse
   @tunnel_server = if TUNNEL_PATH then UNIXServer.new(TUNNEL_PATH) else nil end
   @tunnel_socket = nil
   @invocation_pb = nil
+  @cached_var_values = {}
 
   def self.tunnel?
     !TUNNEL_PATH.nil?
