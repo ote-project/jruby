@@ -19,4 +19,17 @@ class Time
       )
     )
   end
+
+  alias_method :orig_plus, :+
+  def +(other)
+    res = orig_plus(other)
+    return res unless other.is_a?(Integer) && (symbolic? || other.symbolic?)
+    res.with_sym_ast Dse::TranscriptProto::Expression.new(
+      binary_op: Dse::TranscriptProto::BinaryOp.new(
+        op: Dse::TranscriptProto::BinaryOp::Op::BIN_OP_TS_INCR_SEC,
+        lhs: as_sym_ast,
+        rhs: other.as_sym_ast
+      )
+    )
+  end
 end
