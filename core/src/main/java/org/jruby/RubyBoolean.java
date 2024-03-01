@@ -70,7 +70,9 @@ public class RubyBoolean extends RubyObject implements Constantizable {
             this.hashCode = value ? 155 : -48;
         } else {
             // save the object id based hash code;
-            this.hashCode = System.identityHashCode(this);
+            throw new RuntimeException("Not implemented: RubyBoolean hash code.");
+            // FIXME(zhangwen): We want all instances of `true` (respectively, `false`) to have the same hash code.
+            // this.hashCode = System.identityHashCode(this);
         }
 
         constant = OptoFactory.newConstantWrapper(IRubyObject.class, this);
@@ -121,11 +123,21 @@ public class RubyBoolean extends RubyObject implements Constantizable {
 
     @Override
     public IRubyObject op_equal(ThreadContext context, IRubyObject other) {
+        // FIXME(zhangwen): Generate quality condition instead?
         if (other instanceof RubyBoolean) {
             return newBoolean(context, isTrue() == other.isTrue());
         }
 
         return super.op_equal(context, other);
+    }
+
+    // TODO(zhangwen): Currently eql? doesn't track path condition.  Should it?
+    @JRubyMethod(name = "eql?")
+    public IRubyObject eql_p(ThreadContext context, IRubyObject other) {
+        if (other instanceof RubyBoolean) {
+            return newBoolean(context, rawIsTrue() == ((RubyBoolean) other).rawIsTrue());
+        }
+        return context.fals;
     }
 
     private final CachingCallSite record_pc_atom = new FunctionalCachingCallSite("record_pc_atom");
@@ -147,6 +159,10 @@ public class RubyBoolean extends RubyObject implements Constantizable {
     @Override
     public boolean isTrue() {
         addToPathCondition();
+        return super.isTrue();
+    }
+
+    private boolean rawIsTrue() { // Doesn't record path condition.
         return super.isTrue();
     }
 
