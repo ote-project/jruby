@@ -38,6 +38,7 @@ module Dse
     @invocation_id
   end
 
+  # Returns an array of strings, each a SQL statement.
   def self.get_db_setup_stmts
     if !@is_invocation_in_progress && !tunnel?
       start_new_invocation
@@ -48,7 +49,16 @@ module Dse
       fail "@invocation_pb should be non-nil" if @invocation_pb.nil?
       @invocation_pb.db_setup_stmts
     else
-      ENV.fetch("DSE_DB_IN", "").lines
+      db_in_file = ENV["DSE_DB_IN_PATH"]
+      db_in_content_from_env = ENV["DSE_DB_IN"]
+      db_in_content =
+        if db_in_file.nil?
+          db_in_content_from_env || ""
+        else
+          raise "DSE_DB_IN and DSE_DB_IN_PATH cannot both be specified" unless db_in_content_from_env.nil?
+          File.read(db_in_file)
+        end
+      db_in_content.lines
     end
   end
 
