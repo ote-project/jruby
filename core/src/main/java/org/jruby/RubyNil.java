@@ -214,7 +214,6 @@ public class RubyNil extends RubyObject implements Constantizable {
 
     @Deprecated
     public IRubyObject nil_p() {
-        addNilCheckToPathCondition(symAst, true);
         return getRuntime().getTrue();
     }
 
@@ -280,20 +279,14 @@ public class RubyNil extends RubyObject implements Constantizable {
 
     @Override
     public boolean isTrue() {
-        addNilCheckToPathCondition(symAst, true);
+        addTruthinessCheckToPathCondition(symAst, false);
         return super.isTrue();
     }
 
     @Override
     public boolean isFalse() {
-        addNilCheckToPathCondition(symAst, true);
+        addTruthinessCheckToPathCondition(symAst, false);
         return super.isFalse();
-    }
-
-    @Override
-    public boolean isNil() {
-        addNilCheckToPathCondition(symAst, true);
-        return super.isNil();
     }
 
     @Override

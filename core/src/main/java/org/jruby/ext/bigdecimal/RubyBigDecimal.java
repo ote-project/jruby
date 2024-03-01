@@ -805,13 +805,13 @@ public class RubyBigDecimal extends RubyNumeric {
 
     @Override
     public boolean isTrue() {
-        addNilCheckToPathCondition(symAst, false);
+        addTruthinessCheckToPathCondition(symAst, true);
         return super.isTrue();
     }
 
     @Override
     public boolean isFalse() {
-        addNilCheckToPathCondition(symAst, false);
+        addTruthinessCheckToPathCondition(symAst, true);
         return super.isFalse();
     }
 

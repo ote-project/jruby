@@ -22,8 +22,7 @@ class Object
   ##
   # Returns whether object is symbolically tracked.
   def symbolic?
-    # Because this method is called (indirectly) from !, here we use the non-instrumented ! to avoid recursion.
-    sym_ast.nil?.orig_!
+    !sym_ast.nil?
   end
 
   ##
@@ -39,19 +38,8 @@ class Object
     nil
   end
 
-  alias_method :orig_nil?, :nil?
-  def nil?
-    outcome = orig_nil?
-    if symbolic?
-      Dse::Recorder.record_pc_atom_is_nil(sym_ast, outcome: outcome)
-    end
-    outcome
-  end
-
-  alias_method :orig_!, :!
-  def !
-    nil?  # This will record an IS_NIL predicate if this object is symbolic.
-    # TODO(zhangwen): implement boolean negation.
-    orig_!
+  def nil? # This implementation always returns false; the method is overridden by NilClass to return true.
+    Dse::Recorder.record_pc_atom_is_nil(sym_ast, outcome: false) if symbolic?
+    false
   end
 end

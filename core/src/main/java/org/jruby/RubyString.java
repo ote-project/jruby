@@ -60,7 +60,6 @@ import org.joni.Region;
 import org.jruby.anno.JRubyClass;
 import org.jruby.anno.JRubyMethod;
 import org.jruby.ast.util.ArgsUtil;
-import org.jruby.common.IRubyWarnings;
 import org.jruby.common.IRubyWarnings.ID;
 import org.jruby.exceptions.JumpException;
 import org.jruby.platform.Platform;
@@ -1640,13 +1639,13 @@ public class RubyString extends RubyObject implements CharSequence, EncodingCapa
 
     @Override
     public boolean isTrue() {
-        addNilCheckToPathCondition(symAst, false);
+        addTruthinessCheckToPathCondition(symAst, true);
         return super.isTrue();
     }
 
     @Override
     public boolean isFalse() {
-        addNilCheckToPathCondition(symAst, false);
+        addTruthinessCheckToPathCondition(symAst, true);
         return super.isFalse();
     }
 

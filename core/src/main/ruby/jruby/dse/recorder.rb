@@ -62,6 +62,17 @@ module Dse
       record_pc_atom(cond_ast, outcome: outcome)
     end
 
+    def record_pc_atom_is_truthy(expr_ast, outcome:) # Convenience function.
+      cond_ast = Dse::TranscriptProto::Expression.new(
+        unary_op:
+          Dse::TranscriptProto::UnaryOp.new(
+            op: Dse::TranscriptProto::UnaryOp::Op::UNARY_OP_IS_TRUTHY,
+            expr: expr_ast
+          )
+      )
+      record_pc_atom(cond_ast, outcome: outcome)
+    end
+
     def record_sql_query(query, param_values)
       return -1 if @sql_ignore_regexes.any? { |r| r.match?(query) }
 
@@ -151,7 +162,8 @@ module Dse
       end
 
       def_delegators :current,
-                     :record_pc_atom, :record_pc_atom_is_nil, :record_sql_query, :record_sql_query_result_row,
+                     :record_pc_atom, :record_pc_atom_is_nil, :record_pc_atom_is_truthy,
+                     :record_sql_query, :record_sql_query_result_row,
                      :record_sql_query_result_end
     end
 
@@ -238,6 +250,7 @@ module Dse
 
     def record_pc_atom(cond, outcome:); end
     def record_pc_atom_is_nil(expr_ast, outcome:); end
+    def record_pc_atom_is_truthy(expr_ast, outcome:); end
     def record_sql_query(query, params); -1; end
     def record_sql_query_result_row(qid, row_idx, col_values, col_names = nil, col_types = nil); col_values; end
     def record_sql_query_result_end(qid); end

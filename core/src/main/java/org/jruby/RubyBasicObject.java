@@ -3093,6 +3093,19 @@ public class RubyBasicObject implements Cloneable, IRubyObject, Serializable, Co
         );
     }
 
+    private final CachingCallSite record_pc_atom_is_truthy = new FunctionalCachingCallSite("record_pc_atom_is_truthy");
+    protected final void addTruthinessCheckToPathCondition(IRubyObject symAst, boolean isTruthy) {
+        if (symAst == null) return;
+        Ruby runtime = getRuntime();
+        RubyModule dse = runtime.getModule("Dse");
+        RubyClass recorder = dse.getClass("Recorder");
+        record_pc_atom_is_truthy.call(
+                runtime.getCurrentContext(), /* caller = */ this, /* self = */ recorder,
+                symAst,
+                RubyHash.newKwargs(runtime, "outcome", isTruthy ? runtime.getTrue() : runtime.getFalse())
+        );
+    }
+
     // Deprecated methods below this line
 
     @Deprecated
