@@ -102,6 +102,7 @@ public class RubyTime extends RubyObject {
     private DateTime dt;
     private long nsec;
     private IRubyObject zone;
+    private IRubyObject symAst; // null if not symbolically-tracked
 
     private final static DateTimeFormatter ONE_DAY_CTIME_FORMATTER = DateTimeFormat.forPattern("EEE MMM  d HH:mm:ss yyyy").withLocale(Locale.ENGLISH);
     private final static DateTimeFormatter TWO_DAY_CTIME_FORMATTER = DateTimeFormat.forPattern("EEE MMM dd HH:mm:ss yyyy").withLocale(Locale.ENGLISH);
@@ -1881,6 +1882,34 @@ public class RubyTime extends RubyObject {
     public OffsetDateTime toOffsetDateTime() {
         final int offset = dt.getZone().getOffset(dt.getMillis()) / 1000;
         return OffsetDateTime.of(toLocalDateTime(), ZoneOffset.ofTotalSeconds(offset));
+    }
+
+    @JRubyMethod(name = "with_sym_ast")
+    public IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst) {
+        // Duplicate and attach symbolic AST.
+        RubyTime newTime = new RubyTime(context.runtime, getMetaClass(), dt);
+        newTime.setNSec(nsec);
+        newTime.setIsTzRelative(isTzRelative);
+        newTime.setZoneObject(zone);
+        newTime.symAst = symAst;
+        return newTime;
+    }
+
+    @JRubyMethod(name = "sym_ast")
+    public IRubyObject sym_ast(ThreadContext context) {
+        return symAst != null ? symAst : context.nil;
+    }
+
+    @Override
+    public boolean isTrue() {
+        addTruthinessCheckToPathCondition(symAst, true);
+        return super.isTrue();
+    }
+
+    @Override
+    public boolean isFalse() {
+        addTruthinessCheckToPathCondition(symAst, true);
+        return super.isFalse();
     }
 
     // MRI: time.c ~ rb_time_interval 1.9 ... invokes time_timespec(VALUE num, TRUE)

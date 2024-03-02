@@ -4,7 +4,6 @@ require "jruby/dse/transcript_proto/expr_pb"
 
 class Time
   # I think Time objects are immutable, so no need to worry about the symbolic AST falling out of sync with the object.
-  include Dse::SimpleWithSymAst
   include Dse::ToSymbolicVar
   include Dse::SymbolicEquality
 
