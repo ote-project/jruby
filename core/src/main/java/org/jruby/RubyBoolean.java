@@ -56,7 +56,6 @@ public class RubyBoolean extends RubyObject implements Constantizable {
 
     private final int hashCode;
     private final transient Object constant;
-    private final IRubyObject symAst; // null if boolean is not symbolically-tracked.
 
     RubyBoolean(Ruby runtime, boolean value, IRubyObject symAst) {
         super(runtime,
@@ -113,12 +112,7 @@ public class RubyBoolean extends RubyObject implements Constantizable {
 
     @JRubyMethod(name = "with_sym_ast")
     public IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst) {
-        return new RubyBoolean(context.runtime, isTrue(), symAst);
-    }
-
-    @JRubyMethod(name = "sym_ast")
-    public IRubyObject sym_ast(ThreadContext context) {
-        return symAst != null ? symAst : context.nil;
+        return new RubyBoolean(context.runtime, rawIsTrue(), symAst);
     }
 
     @Override
@@ -138,38 +132,6 @@ public class RubyBoolean extends RubyObject implements Constantizable {
             return newBoolean(context, rawIsTrue() == ((RubyBoolean) other).rawIsTrue());
         }
         return context.fals;
-    }
-
-    private final CachingCallSite record_pc_atom = new FunctionalCachingCallSite("record_pc_atom");
-
-    // If this Boolean is symbolically tracked, add it to the path condition.
-    private void addToPathCondition() {
-        if (symAst == null) return;
-        Ruby runtime = getRuntime();
-        RubyModule dse = runtime.getModule("Dse");
-        RubyClass recorder = dse.getClass("Recorder");
-        RubyBoolean outcome = newBoolean(runtime, super.isTrue()); // This Boolean, but without symbolic tracking.
-        record_pc_atom.call(
-                runtime.getCurrentContext(), /* caller = */ this, /* self = */ recorder,
-                symAst,
-                RubyHash.newKwargs(runtime, "outcome", outcome)
-        );
-    }
-
-    @Override
-    public boolean isTrue() {
-        addToPathCondition();
-        return super.isTrue();
-    }
-
-    private boolean rawIsTrue() { // Doesn't record path condition.
-        return super.isTrue();
-    }
-
-    @Override
-    public boolean isFalse() {
-        addToPathCondition();
-        return super.isFalse();
     }
 
     public static RubyClass createFalseClass(Ruby runtime) {

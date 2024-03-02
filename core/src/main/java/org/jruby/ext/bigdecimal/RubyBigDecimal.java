@@ -159,7 +159,6 @@ public class RubyBigDecimal extends RubyNumeric {
     private int infinitySign; // 0 (for finite), -1, +1
     private int zeroSign; // -1, +1 (if zero, otherwise 0)
     private BigDecimal value;
-    private IRubyObject symAst; // null if not symbolically-tracked
 
     public BigDecimal getValue() {
         return value;
@@ -795,24 +794,6 @@ public class RubyBigDecimal extends RubyNumeric {
     @JRubyMethod(name = "with_sym_ast")
     public IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst) {
         return new RubyBigDecimal(context.runtime, value, zeroSign, infinitySign, isNaN, symAst);
-    }
-
-    // FIXME(zhangwen): de-duplicate this code.
-    @JRubyMethod(name = "sym_ast")
-    public IRubyObject sym_ast(ThreadContext context) {
-        return symAst != null ? symAst : context.nil;
-    }
-
-    @Override
-    public boolean isTrue() {
-        addTruthinessCheckToPathCondition(symAst, true);
-        return super.isTrue();
-    }
-
-    @Override
-    public boolean isFalse() {
-        addTruthinessCheckToPathCondition(symAst, true);
-        return super.isFalse();
     }
 
     @Deprecated

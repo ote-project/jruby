@@ -53,7 +53,6 @@ public class RubyNil extends RubyObject implements Constantizable {
 
     private final int hashCode;
     private final transient Object constant;
-    private final IRubyObject symAst; // null if not symbolically-tracked.
 
     public RubyNil(Ruby runtime) {
         this(runtime, null);
@@ -205,10 +204,23 @@ public class RubyNil extends RubyObject implements Constantizable {
         return RubyBoolean.newBoolean(context, obj.isTrue());
     }
 
+    // TODO(zhangwen): write this in Ruby?
+    private void addNilnessToPathCondition(IRubyObject symAst) {
+        if (symAst == null) return;
+        Ruby runtime = getRuntime();
+        ThreadContext context = runtime.getCurrentContext();
+        RubyClass recorder = runtime.getModule("Dse").getClass("Recorder");
+        context.sites.DseRecorder.record_pc_atom_is_nil.call(
+                context, /* caller = */ this, /* self = */ recorder,
+                symAst,
+                RubyHash.newKwargs(runtime, "outcome", runtime.getTrue())
+        );
+    }
+
     @Override
     @JRubyMethod(name = "nil?")
     public RubyBoolean nil_p(ThreadContext context) {
-        addNilCheckToPathCondition(symAst, true);
+        addNilnessToPathCondition(symAst);
         return context.tru;
     }
 
@@ -266,27 +278,10 @@ public class RubyNil extends RubyObject implements Constantizable {
         return new RubyNil(context.runtime, symAst);
     }
 
-    @JRubyMethod(name = "sym_ast")
-    public IRubyObject sym_ast(ThreadContext context) {
-        return symAst != null ? symAst : context.nil;
-    }
-
     @Override
     public IRubyObject op_equal(ThreadContext context, IRubyObject other) {
         // TODO(zhangwen): implement symbolic?
         return context.runtime.newBoolean(other.isNil());
-    }
-
-    @Override
-    public boolean isTrue() {
-        addTruthinessCheckToPathCondition(symAst, false);
-        return super.isTrue();
-    }
-
-    @Override
-    public boolean isFalse() {
-        addTruthinessCheckToPathCondition(symAst, false);
-        return super.isFalse();
     }
 
     @Override

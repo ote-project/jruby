@@ -52,7 +52,6 @@ import org.jruby.exceptions.RaiseException;
 import org.jruby.exceptions.TypeError;
 import org.jruby.java.proxies.JavaProxy;
 import org.jruby.runtime.Block;
-import org.jruby.runtime.CallSite;
 import org.jruby.runtime.ClassIndex;
 import org.jruby.runtime.Helpers;
 import org.jruby.runtime.JavaSites.TimeSites;
@@ -60,7 +59,6 @@ import org.jruby.runtime.ThreadContext;
 import org.jruby.runtime.Visibility;
 import org.jruby.runtime.builtin.IRubyObject;
 import org.jruby.runtime.callsite.CachingCallSite;
-import org.jruby.util.ArraySupport;
 import org.jruby.util.ByteList;
 import org.jruby.util.RubyDateFormatter;
 import org.jruby.util.TypeConverter;
@@ -102,7 +100,6 @@ public class RubyTime extends RubyObject {
     private DateTime dt;
     private long nsec;
     private IRubyObject zone;
-    private IRubyObject symAst; // null if not symbolically-tracked
 
     private final static DateTimeFormatter ONE_DAY_CTIME_FORMATTER = DateTimeFormat.forPattern("EEE MMM  d HH:mm:ss yyyy").withLocale(Locale.ENGLISH);
     private final static DateTimeFormatter TWO_DAY_CTIME_FORMATTER = DateTimeFormat.forPattern("EEE MMM dd HH:mm:ss yyyy").withLocale(Locale.ENGLISH);
@@ -1893,23 +1890,6 @@ public class RubyTime extends RubyObject {
         newTime.setZoneObject(zone);
         newTime.symAst = symAst;
         return newTime;
-    }
-
-    @JRubyMethod(name = "sym_ast")
-    public IRubyObject sym_ast(ThreadContext context) {
-        return symAst != null ? symAst : context.nil;
-    }
-
-    @Override
-    public boolean isTrue() {
-        addTruthinessCheckToPathCondition(symAst, true);
-        return super.isTrue();
-    }
-
-    @Override
-    public boolean isFalse() {
-        addTruthinessCheckToPathCondition(symAst, true);
-        return super.isFalse();
     }
 
     // MRI: time.c ~ rb_time_interval 1.9 ... invokes time_timespec(VALUE num, TRUE)

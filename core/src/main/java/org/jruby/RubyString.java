@@ -146,7 +146,6 @@ public class RubyString extends RubyObject implements CharSequence, EncodingCapa
     private volatile int shareLevel = SHARE_LEVEL_NONE;
 
     private ByteList value;
-    private IRubyObject symAst; // null if string is not symbolically-tracked.
 
     public static RubyClass createStringClass(Ruby runtime) {
         RubyClass stringClass = runtime.defineClass("String", runtime.getObject(), RubyString::newAllocatedString);
@@ -957,6 +956,7 @@ public class RubyString extends RubyObject implements CharSequence, EncodingCapa
         if (symAst != null) {
             getRuntime().getWarnings().warn(ID.MISCELLANEOUS,
                     "no longer tracking symbolic string due to potential modification: " + asJavaString());
+            symAst = null;
         }
     }
 
@@ -1629,24 +1629,6 @@ public class RubyString extends RubyObject implements CharSequence, EncodingCapa
         }
 
         return this;
-    }
-
-    @JRubyMethod(name = "set_sym_ast")
-    public IRubyObject set_sym_ast(ThreadContext context, IRubyObject symAst) {
-        this.symAst = symAst.isNil() ? null : symAst;
-        return this;
-    }
-
-    @Override
-    public boolean isTrue() {
-        addTruthinessCheckToPathCondition(symAst, true);
-        return super.isTrue();
-    }
-
-    @Override
-    public boolean isFalse() {
-        addTruthinessCheckToPathCondition(symAst, true);
-        return super.isFalse();
     }
 
     @Deprecated
@@ -7020,11 +7002,6 @@ public class RubyString extends RubyObject implements CharSequence, EncodingCapa
 
     private static StringSites sites(ThreadContext context) {
         return context.sites.String;
-    }
-
-    @JRubyMethod(name = "sym_ast")
-    public IRubyObject sym_ast(ThreadContext context) {
-        return symAst != null ? symAst : context.nil;
     }
 
     @Deprecated

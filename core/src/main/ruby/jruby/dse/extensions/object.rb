@@ -14,12 +14,6 @@ class Object
   end
 
   ##
-  # Returns symbolic AST if object is symbolically tracked, nil otherwise.
-  def sym_ast
-    nil
-  end
-
-  ##
   # Returns whether object is symbolically tracked.
   def symbolic?
     !sym_ast.nil?

@@ -86,8 +86,6 @@ public abstract class RubyInteger extends RubyNumeric {
         return integer;
     }
 
-    private final IRubyObject symAst; // null if intger is not symbolically-tracked.
-
     public RubyInteger(Ruby runtime, RubyClass rubyClass) {
         this(runtime, rubyClass, null);
     }
@@ -119,23 +117,6 @@ public abstract class RubyInteger extends RubyNumeric {
 
     @JRubyMethod(name = "with_sym_ast")
     public abstract IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst);
-
-    @JRubyMethod(name = "sym_ast")
-    public IRubyObject sym_ast(ThreadContext context) {
-        return symAst != null ? symAst : context.nil;
-    }
-
-    @Override
-    public boolean isTrue() {
-        addTruthinessCheckToPathCondition(symAst, true);
-        return super.isTrue();
-    }
-
-    @Override
-    public boolean isFalse() {
-        addTruthinessCheckToPathCondition(symAst, true);
-        return super.isFalse();
-    }
 
     @Override
     public RubyInteger convertToInteger() {

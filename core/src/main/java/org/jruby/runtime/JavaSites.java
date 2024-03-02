@@ -52,6 +52,7 @@ public class JavaSites {
     public final FiberSites Fiber = new FiberSites();
     public final MonitorSites Monitor = new MonitorSites();
     public final SetSites Set = new SetSites();
+    public final DseRecorderSites DseRecorder = new DseRecorderSites();
 
     public static class BasicObjectSites {
         public final CallSite respond_to = new FunctionalCachingCallSite("respond_to?");
@@ -520,6 +521,13 @@ public class JavaSites {
     public static class SetSites {
         public final SuperCallSite initialize_dup_super = new SuperCallSite();
         public final SuperCallSite initialize_clone_super = new SuperCallSite();
+    }
+
+    public static class DseRecorderSites {
+        public final CachingCallSite record_pc_atom_is_truthy =
+                new FunctionalCachingCallSite("record_pc_atom_is_truthy");
+        public final CachingCallSite record_pc_atom_is_nil =
+                new FunctionalCachingCallSite("record_pc_atom_is_nil");
     }
 
     public static class CheckedSites {

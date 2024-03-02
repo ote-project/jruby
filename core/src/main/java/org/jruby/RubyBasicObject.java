@@ -35,8 +35,6 @@ import org.jruby.parser.StaticScope;
 import org.jruby.runtime.JavaSites;
 import org.jruby.runtime.JavaSites.BasicObjectSites;
 import org.jruby.runtime.callsite.CacheEntry;
-import org.jruby.runtime.callsite.CachingCallSite;
-import org.jruby.runtime.callsite.FunctionalCachingCallSite;
 import org.jruby.runtime.ivars.VariableAccessor;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -130,6 +128,8 @@ public class RubyBasicObject implements Cloneable, IRubyObject, Serializable, Co
 
     /** object flags */
     protected int flags;
+
+    protected IRubyObject symAst; // null if not symbolically-tracked
 
     /** variable table, lazily allocated as needed (if needed) */
     public transient Object[] varTable;
@@ -402,14 +402,20 @@ public class RubyBasicObject implements Cloneable, IRubyObject, Serializable, Co
      * Is this value a truthy value or not? Based on the {@link #FALSE_F} flag.
      */
     @Override
-    public boolean isTrue() {
+    public final boolean isTrue() {
+        addTruthinessToPathCondition(symAst);
+        return rawIsTrue();
+    }
+
+    protected final boolean rawIsTrue() {
         return (flags & FALSE_F) == 0;
     }
 
     /**
      * Is this value a falsey value or not? Based on the {@link #FALSE_F} flag.
      */
-    public boolean isFalse() {
+    public final boolean isFalse() {
+        addTruthinessToPathCondition(symAst);
         return (flags & FALSE_F) != 0;
     }
 
@@ -3080,30 +3086,28 @@ public class RubyBasicObject implements Cloneable, IRubyObject, Serializable, Co
         return context.sites.BasicObject;
     }
 
-    private final CachingCallSite record_pc_atom_is_nil = new FunctionalCachingCallSite("record_pc_atom_is_nil");
-    protected final void addNilCheckToPathCondition(IRubyObject symAst, boolean isNil) {
+    private void addTruthinessToPathCondition(IRubyObject symAst) {
         if (symAst == null) return;
         Ruby runtime = getRuntime();
-        RubyModule dse = runtime.getModule("Dse");
-        RubyClass recorder = dse.getClass("Recorder");
-        record_pc_atom_is_nil.call(
-                runtime.getCurrentContext(), /* caller = */ this, /* self = */ recorder,
+        ThreadContext context = runtime.getCurrentContext();
+        RubyClass recorder = runtime.getModule("Dse").getClass("Recorder");
+        context.sites.DseRecorder.record_pc_atom_is_truthy.call(
+                context, /* caller = */ this, /* self = */ recorder,
                 symAst,
-                RubyHash.newKwargs(runtime, "outcome", isNil ? runtime.getTrue() : runtime.getFalse())
+                RubyHash.newKwargs(runtime, "outcome", rawIsTrue() ? runtime.getTrue() : runtime.getFalse())
         );
     }
 
-    private final CachingCallSite record_pc_atom_is_truthy = new FunctionalCachingCallSite("record_pc_atom_is_truthy");
-    protected final void addTruthinessCheckToPathCondition(IRubyObject symAst, boolean isTruthy) {
-        if (symAst == null) return;
-        Ruby runtime = getRuntime();
-        RubyModule dse = runtime.getModule("Dse");
-        RubyClass recorder = dse.getClass("Recorder");
-        record_pc_atom_is_truthy.call(
-                runtime.getCurrentContext(), /* caller = */ this, /* self = */ recorder,
-                symAst,
-                RubyHash.newKwargs(runtime, "outcome", isTruthy ? runtime.getTrue() : runtime.getFalse())
-        );
+    @JRubyMethod(name = "sym_ast")
+    public IRubyObject sym_ast(ThreadContext context) {
+        return symAst != null ? symAst : context.nil;
+    }
+
+    // FIXME(zhangwen): just call this method from Ruby for the other types?
+    @JRubyMethod(name = "set_sym_ast")
+    public IRubyObject set_sym_ast(ThreadContext context, IRubyObject symAst) {
+        this.symAst = symAst.isNil() ? null : symAst;
+        return this;
     }
 
     // Deprecated methods below this line
