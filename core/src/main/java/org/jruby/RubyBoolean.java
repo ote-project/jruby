@@ -117,15 +117,12 @@ public class RubyBoolean extends RubyObject implements Constantizable {
 
     @Override
     public IRubyObject op_equal(ThreadContext context, IRubyObject other) {
-        // FIXME(zhangwen): Generate quality condition instead?
         if (other instanceof RubyBoolean) {
-            return newBoolean(context, isTrue() == other.isTrue());
+            return newBoolean(context, rawIsTrue() == ((RubyBoolean) other).rawIsTrue());
         }
-
         return super.op_equal(context, other);
     }
 
-    // TODO(zhangwen): Currently eql? doesn't track path condition.  Should it?
     @JRubyMethod(name = "eql?")
     public IRubyObject eql_p(ThreadContext context, IRubyObject other) {
         if (other instanceof RubyBoolean) {

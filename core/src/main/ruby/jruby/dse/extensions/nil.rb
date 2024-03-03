@@ -1,12 +1,18 @@
-class NilClass
-  # FIXME(zhangwen): Implement as_sym_ast_const?
+require "jruby/dse/extensions/equality"
+require "jruby/dse/extensions/simple_sym"
+require "jruby/dse/transcript_proto/expr_pb"
 
-  def to_symbolic_var(name)
-    with_sym_ast Dse::TranscriptProto::Expression.new(
-      var: Dse::TranscriptProto::Var.new(
-        name: name,
-        type: Dse::TranscriptProto::Type::TYPE_NIL
-      )
-    )
+class NilClass
+  include Dse::SymbolicEquality
+  include Dse::ToSymbolicVar[Dse::TranscriptProto::Type::TYPE_NIL]
+
+  def ==(o)
+    if !self.symbolic? && o.symbolic?
+      o.nil?  # This will record `IS_NIL(o)` in the path condition.
+    else
+      super
+    end
   end
+
+  # FIXME(zhangwen): Implement as_sym_ast_const?
 end

@@ -3,7 +3,7 @@ require "jruby/dse/extensions/simple_sym"
 require "jruby/dse/transcript_proto/expr_pb"
 
 class String
-  include Dse::ToSymbolicVar
+  include Dse::ToSymbolicVar[Dse::TranscriptProto::Type::TYPE_STRING]
   include Dse::SymbolicEquality
 
   def with_sym_ast(ast)
@@ -24,7 +24,7 @@ class String
       warn "string contains non-ASCII; not converted to symbolic variable: #{self}"
       return self
     end
-    _to_symbolic_var name, Dse::TranscriptProto::Type::TYPE_STRING
+    super
   end
 
   alias_method :orig_to_i, :to_i

@@ -6,7 +6,7 @@ require "bigdecimal"
 
 # Symbolic tracking supported only for integer values.
 class BigDecimal
-  include Dse::SymbolicEquality, Dse::ToSymbolicVar
+  include Dse::SymbolicEquality, Dse::ToSymbolicVar[Dse::TranscriptProto::Type::TYPE_INT]
 
   def as_sym_ast_const
     unless integer?
@@ -21,7 +21,7 @@ class BigDecimal
       warn "to_symbolic_var not implemented for non-integer BigDecimal (#{self}); returning self..."
       return self
     end
-    _to_symbolic_var name, Dse::TranscriptProto::Type::TYPE_INT
+    super
   end
 
   private

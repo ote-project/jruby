@@ -280,8 +280,12 @@ public class RubyNil extends RubyObject implements Constantizable {
 
     @Override
     public IRubyObject op_equal(ThreadContext context, IRubyObject other) {
-        // TODO(zhangwen): implement symbolic?
         return context.runtime.newBoolean(other.isNil());
+    }
+
+    @JRubyMethod(name = "eql?")
+    public IRubyObject eql_p(ThreadContext context, IRubyObject other) {
+        return op_equal(context, other);
     }
 
     @Override
