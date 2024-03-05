@@ -27,4 +27,31 @@ class Time
       )
     )
   end
+
+  alias_method :orig_to_i, :to_i
+  def to_i
+    res = orig_to_i
+    return res unless symbolic? && res.is_a?(Integer)
+    res.with_sym_ast Dse::TranscriptProto::Expression.new(
+      unary_op: Dse::TranscriptProto::UnaryOp.new(
+        op: Dse::TranscriptProto::UnaryOp::Op::UNARY_OP_TS2I,
+        expr: sym_ast
+      )
+    )
+  end
+
+  class << self
+    alias_method :orig_at, :at
+    def at(*args)
+      res = orig_at(*args)
+      return res unless args.length == 1 && args[0].symbolic?
+
+      res.with_sym_ast Dse::TranscriptProto::Expression.new(
+        unary_op: Dse::TranscriptProto::UnaryOp.new(
+          op: Dse::TranscriptProto::UnaryOp::Op::UNARY_OP_I2TS,
+          expr: args[0].sym_ast
+        )
+      )
+    end
+  end
 end
