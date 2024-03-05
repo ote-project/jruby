@@ -27,12 +27,11 @@ class Integer
     res = orig_to_s base
     return res unless symbolic? && base == 10
 
-    ast = Dse::TranscriptProto::Expression.new(
+    res.with_sym_ast Dse::TranscriptProto::Expression.new(
       unary_op: Dse::TranscriptProto::UnaryOp.new(
         op: Dse::TranscriptProto::UnaryOp::Op::UNARY_OP_I2S,
         expr: sym_ast
       )
     )
-    res.dup.set_sym_ast ast
   end
 end
