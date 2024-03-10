@@ -6,11 +6,12 @@ class NilClass
   include Dse::SymbolicEquality
   include Dse::ToSymbolicVar[Dse::TranscriptProto::Type::TYPE_NIL]
 
+  alias_method :orig_sym_equality, :== # defined in the `Dse::SymbolicEquality` module.
   def ==(o)
     if !self.symbolic? && o.symbolic?
       o.nil?  # This will record `IS_NIL(o)` in the path condition.
     else
-      super
+      orig_sym_equality o
     end
   end
 
