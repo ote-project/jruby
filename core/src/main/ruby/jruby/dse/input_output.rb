@@ -72,6 +72,11 @@ module Dse
     s.to_symbolic_var(name)
   end
 
+  def self.get_input_ts(name)
+    s = get_input(name, default = "0")
+    Time.at(Integer(s)).to_symbolic_var(name)
+  end
+
   # Takes a block tha computes the variable's value for the first time.
   # Variable caching is per invocation.  If no invocation is in progress, the block is executed and its value returned
   # without turning it into a symbolic variable.
