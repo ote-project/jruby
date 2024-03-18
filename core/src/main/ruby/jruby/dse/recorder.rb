@@ -210,24 +210,21 @@ module Dse
               send(orig_alias, *args)
             end
 
-            sym_args = args.map(&:as_sym_ast)
-            if include_self
-              sym_args.unshift self.as_sym_ast
-            end
+            all_args = args.dup
+            all_args.unshift self if include_self
+            return res if all_args.none?(&:symbolic?)
 
-            if sym_args.any?(&:nil?)
-              # Some arguments cannot be converted to symbolic AST; return original result.
-              res
-            else
-              res.with_sym_ast(
-                Dse::TranscriptProto::Expression.new(
-                  call: Dse::TranscriptProto::Call.new(
-                    function: model_func_name,
-                    arguments: sym_args
-                  )
+            all_sym_args = all_args.map(&:as_sym_ast)
+            return res if all_sym_args.any?(&:nil?) # Some arguments cannot be converted to symbolic AST.
+
+            res.with_sym_ast(
+              Dse::TranscriptProto::Expression.new(
+                call: Dse::TranscriptProto::Call.new(
+                  function: model_func_name,
+                  arguments: all_sym_args
                 )
               )
-            end
+            )
           end
         end
         set_visibility(klass, method_name, visibility)
