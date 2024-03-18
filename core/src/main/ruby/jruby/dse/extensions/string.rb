@@ -54,4 +54,8 @@ class String
     orig_initialize(string, **opts)
     set_sym_ast string.sym_ast
   end
+
+  def empty?
+    self == ""
+  end
 end
