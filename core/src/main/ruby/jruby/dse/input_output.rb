@@ -3,6 +3,10 @@ require_relative 'control_proto/invocation_pb'
 require 'socket'
 
 module Dse
+  def self.is_invocation_in_progress
+    @is_invocation_in_progress
+  end
+
   # Returns true if a new invocation is started, false if no more invocations.
   # It's not mandatory to call this method in env mode.
   def self.start_new_invocation
