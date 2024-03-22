@@ -100,20 +100,9 @@ module Dse
     def record_sql_query_result_row(qid, row_idx, col_values, col_names = nil, col_types = nil)
       return col_values if qid == -1
 
-      if col_names.nil?
-        col_names = (0...col_values.size).map { |i| "col#{i}" }
-      end
-      if col_types.nil?
-        col_types = Array.new(col_values.size, nil)
-      end
-
-      raise ArgumentError, "#col_values (#{col_values.size}) does not match #col_names (#{col_names.size})" \
-        unless col_names.size == col_values.size
-      raise ArgumentError, "duplicate column names: #{col_names}" if col_names.uniq.size != col_names.size
-
-      sym_col_values = col_names.zip(col_types, col_values).map do |col_name, col_type, v|
-        raise ArgumentError, "value of column #{col_name} is already symbolically tracked: #{v}" if v.symbolic?
-        name = "Q#{qid}_#{row_idx}_#{col_name}"
+      sym_col_values = col_values.map.with_index do |v, col_idx|
+        raise ArgumentError, "value of column #{i} is already symbolically tracked: #{v}" if v.symbolic?
+        name = "Q#{qid}_#{row_idx}_#{col_idx}"
         v.to_symbolic_var(name)
       end
 
