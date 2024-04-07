@@ -1,3 +1,4 @@
+require "jruby/dse/recorder"
 require "jruby/dse/extensions/equality"
 require "jruby/dse/extensions/simple_sym"
 require "jruby/dse/transcript_proto/expr_pb"
@@ -57,5 +58,11 @@ class String
 
   def empty?
     self == ""
+  end
+
+  alias_method :orig_strip, :strip
+  def strip  # In case `strip` is a no-op on this string, retain the symbolic AST (if any).
+    res = orig_strip
+    Dse::Recorder.ignore { self == res } ? self : res
   end
 end

@@ -776,3 +776,6 @@ class DateTime < Date
   end
 
 end
+
+require 'date/dse'
+

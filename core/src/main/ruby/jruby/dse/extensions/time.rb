@@ -1,4 +1,5 @@
 require "jruby/dse/extensions/equality"
+require "jruby/dse/extensions/lt"
 require "jruby/dse/extensions/simple_sym"
 require "jruby/dse/transcript_proto/expr_pb"
 
@@ -6,6 +7,7 @@ class Time
   # I think Time objects are immutable, so no need to worry about the symbolic AST falling out of sync with the object.
   include Dse::ToSymbolicVar[Dse::TranscriptProto::Type::TYPE_TIMESTAMP]
   include Dse::SymbolicEquality
+  include Dse::SymbolicLessThan
 
   def as_sym_ast_const
     Dse::TranscriptProto::Expression.new(

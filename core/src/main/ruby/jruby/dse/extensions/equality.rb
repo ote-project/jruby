@@ -1,4 +1,6 @@
 require "jruby/dse/recorder"
+require "jruby/dse/transcript_proto/expr_pb"
+require "jruby/dse/transcript_proto/transcript_pb"
 
 module Dse
   module SymbolicEquality
