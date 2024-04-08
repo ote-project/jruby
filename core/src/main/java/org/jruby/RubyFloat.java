@@ -135,9 +135,19 @@ public class RubyFloat extends RubyNumeric {
     }
 
     public RubyFloat(Ruby runtime, double value) {
+        this(runtime, value, null);
+    }
+
+    private RubyFloat(Ruby runtime, double value, IRubyObject symAst) {
         super(runtime.getFloat());
         this.value = value;
         this.flags |= FROZEN_F;
+        this.symAst = symAst;
+    }
+
+    @JRubyMethod(name = "with_sym_ast")
+    public IRubyObject with_sym_ast(ThreadContext context, IRubyObject symAst) {
+        return new RubyFloat(getRuntime(), value, symAst);
     }
 
     private RubyFloat(RubyClass klass, double value) {
