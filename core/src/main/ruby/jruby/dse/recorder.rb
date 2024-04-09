@@ -150,6 +150,15 @@ module Dse
         set_current old_recorder
       end
 
+      # Temporarily skips recording path-condition atoms in a code block.
+      def ignore_branching
+        old_recorder = current
+        set_current IgnoreBranchingRecorder.new(old_recorder)
+        yield
+      ensure
+        set_current old_recorder
+      end
+
       def_delegators :current,
                      :record_pc_atom, :record_pc_atom_is_nil, :record_pc_atom_is_truthy,
                      :record_sql_query, :record_sql_query_result_row,
@@ -240,5 +249,21 @@ module Dse
     def record_sql_query(query, params); -1; end
     def record_sql_query_result_row(qid, row_idx, col_values, col_names = nil, col_types = nil); col_values; end
     def record_sql_query_result_end(qid); end
+  end
+
+  class IgnoreBranchingRecorder
+    extend Forwardable
+
+    def initialize(recorder)
+      @recorder = recorder
+    end
+
+    def record_pc_atom(cond, outcome:); end
+    def record_pc_atom_is_nil(expr_ast, outcome:); end
+    def record_pc_atom_is_truthy(expr_ast, outcome:); end
+
+    def_delegators :@recorder,
+                   :record_sql_query, :record_sql_query_result_row,
+                   :record_sql_query_result_end
   end
 end
