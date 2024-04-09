@@ -1,9 +1,11 @@
 require "jruby/dse/extensions/equality"
+require "jruby/dse/extensions/lt"
 require "jruby/dse/extensions/simple_sym"
 require "jruby/dse/transcript_proto/expr_pb"
 
 class Integer
   include Dse::SymbolicEquality
+  include Dse::SymbolicLessThan
   include Dse::ToSymbolicVar[Dse::TranscriptProto::Type::TYPE_INT]
 
   def as_sym_ast_const

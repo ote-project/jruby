@@ -9,7 +9,8 @@ module Dse
         super
         define_binary_op klass, :<, TranscriptProto::BinaryOp::Op::BIN_OP_LT
         define_binary_op klass, :>, TranscriptProto::BinaryOp::Op::BIN_OP_GT
-        # TODO(zhangwen): implement <=, >=?
+        klass.define_method(:<=) { |o| !(self > o) }
+        klass.define_method(:>=) { |o| !(self < o) }
       end
 
       private def define_binary_op(klass, method, binary_op)
