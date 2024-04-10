@@ -7,10 +7,12 @@ module Dse
     class << SymbolicLessThan
       def included(klass)
         super
-        define_binary_op klass, :<, TranscriptProto::BinaryOp::Op::BIN_OP_LT
-        define_binary_op klass, :>, TranscriptProto::BinaryOp::Op::BIN_OP_GT
-        klass.define_method(:<=) { |o| !(self > o) }
-        klass.define_method(:>=) { |o| !(self < o) }
+        if ENV["DSE_TRACK_LT"]
+          define_binary_op klass, :<, TranscriptProto::BinaryOp::Op::BIN_OP_LT
+          define_binary_op klass, :>, TranscriptProto::BinaryOp::Op::BIN_OP_GT
+          klass.define_method(:<=) { |o| !(self > o) }
+          klass.define_method(:>=) { |o| !(self < o) }
+        end
       end
 
       private def define_binary_op(klass, method, binary_op)
