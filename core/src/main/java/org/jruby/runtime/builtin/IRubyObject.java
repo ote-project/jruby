@@ -335,6 +335,13 @@ public interface IRubyObject {
 
     public void removeFinalizers();
 
+    /**
+     * @return true if object is symbolically tracked
+     */
+    default boolean hasSymAst() {
+        return false;
+    }
+
     //
     // COMMON VARIABLE METHODS
     //

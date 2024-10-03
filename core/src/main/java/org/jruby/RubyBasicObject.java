@@ -3103,6 +3103,11 @@ public class RubyBasicObject implements Cloneable, IRubyObject, Serializable, Co
         return symAst != null ? symAst : context.nil;
     }
 
+    @Override
+    public boolean hasSymAst() {
+        return symAst != null;
+    }
+
     // FIXME(zhangwen): just call this method from Ruby for the other types?
     @JRubyMethod(name = "set_sym_ast")
     public IRubyObject set_sym_ast(ThreadContext context, IRubyObject symAst) {
